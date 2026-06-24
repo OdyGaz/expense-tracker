@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="el">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}Expense Tracker{% endblock %}</title>
+    
+    <!-- 1. Εισαγωγή Google Fonts (Inter) -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+    <!-- 2. Εισαγωγή Tailwind Play CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <!-- 3. Ρύθμιση Tailwind για σύνδεση με τις CSS μεταβλητές του style.css -->
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                    },
+                    colors: {
+                        base: 'var(--bg-base)',
+                        card: 'var(--bg-card)',
+                        input: 'var(--bg-input)',
+                        coral: {
+                            DEFAULT: '#FF555D',
+                            hover: '#E04B52',
+                            light: 'var(--accent-light)',
+                        },
+                        borderClr: 'var(--border-color)',
+                        textPrimary: 'var(--text-primary)',
+                        textSecondary: 'var(--text-secondary)',
+                    }
+                }
+            }
+        }
+    </script>
+
+    <!-- 4. Εισαγωγή του custom Neumorphic style.css -->
+    <link rel="stylesheet" href="{{ url_for('static', path='/css/style.css') }}">
+
+    <!-- 5. Εισαγωγή HTMX 2 (Ασύγχρονη επικοινωνία) -->
+    <script src="https://cdn.jsdelivr.net/npm/htmx.org@2.0.10/dist/htmx.min.js"></script>
+</head>
+<body class="theme-dark min-h-screen transition-colors duration-300">
+
+    <!-- Κεντρικός Περιέκτης (Wrapper) -->
+    <div class="max-w-6xl mx-auto px-4 py-8">
+        {% block content %}{% endblock %}
+    </div>
+
+    <!-- 6. Μικρό σενάριο JavaScript για τη χειροκίνητη εναλλαγή Dark/Light Theme -->
+    <script>
+        function toggleTheme() {
+            const body = document.body;
+            if (body.classList.contains('theme-dark')) {
+                body.classList.remove('theme-dark');
+                body.classList.add('theme-light');
+                localStorage.setItem('theme', 'light');
+            } else {
+                body.classList.remove('theme-light');
+                body.classList.add('theme-dark');
+                localStorage.setItem('theme', 'dark');
+            }
+        }
+
+        // Επαναφορά προτίμησης θέματος κατά τη φόρτωση της σελίδας
+        document.addEventListener('DOMContentLoaded', () => {
+            const savedTheme = localStorage.getItem('theme');
+            const systemPrefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+            
+            if (savedTheme === 'light') {
+                document.body.className = 'theme-light min-h-screen transition-colors duration-300';
+            } else if (savedTheme === 'dark') {
+                document.body.className = 'theme-dark min-h-screen transition-colors duration-300';
+            } else {
+                // Αν δεν υπάρχει αποθηκευμένο θέμα, ακολουθούμε το σύστημα
+                document.body.className = (systemPrefersDark ? 'theme-dark' : 'theme-light') + ' min-h-screen transition-colors duration-300';
+            }
+        });
+    </script>
+</body>
+</html>

@@ -1,0 +1,143 @@
+{% extends 'base.html' %}
+
+{% block title %}Dashboard | Expense Tracker{% endblock %}
+
+{% block content %}
+<div class="fade-in">
+    
+    <!-- ==========================================================================
+       1. ΚΕΦΑΛΙΔΑ (HEADER) & TOGGLE THEME
+       ========================================================================== -->
+    <header class="flex justify-between items-center mb-10 p-6 nm-flat">
+        <div>
+            <h1 class="text-2xl font-bold text-textPrimary tracking-tight flex items-center gap-2">
+                <span class="w-4 h-4 rounded-full bg-coral inline-block"></span>
+                Expense <span class="text-coral">Tracker</span>
+            </h1>
+            <p class="text-sm text-textSecondary mt-1">Καταγράψτε τα έξοδά σας εύκολα και γρήγορα</p>
+        </div>
+        
+        <!-- Κουμπί Εναλλαγής Θέματος (Theme Toggle) -->
+        <button onclick="toggleTheme()" class="w-12 h-12 flex items-center justify-center nm-card rounded-full text-textPrimary focus:outline-none">
+            🎨
+        </button>
+    </header>
+
+    <!-- Container για Global Σφάλματα (π.χ. από το Quick-Input) -->
+    <div id="error-container"></div>
+
+    <!-- ==========================================================================
+       2. ΚΥΡΙΟ ΠΛΕΓΜΑ (MAIN GRID)
+       ========================================================================== -->
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-8">
+        
+        <!-- Αριστερή Στήλη: Φόρμες Καταγραφής & Στατιστικά (4/12 πλάτος) -->
+        <aside class="lg:col-span-5 space-y-8">
+            
+            <!-- Α. Γρήγορη Καταγραφή (Quick-Input Box) -->
+            <section class="p-6 nm-card">
+                <h2 class="text-lg font-bold text-textPrimary mb-4 flex items-center gap-2">
+                    ⚡ Γρήγορη Καταγραφή
+                </h2>
+                <p class="text-xs text-textSecondary mb-4">
+                    Γράψτε το ποσό και την κατηγορία σε μία γραμμή (π.χ. <span class="font-mono text-coral">15.50 βενζίνη</span>).
+                </p>
+                <form hx-post="/expenses/quick"
+                      hx-target="#expenses-list"
+                      hx-swap="afterbegin"
+                      hx-on::after-request="if(event.detail.successful) this.reset()"
+                      class="space-y-4">
+                    <input type="text" 
+                           name="quick_input" 
+                           required 
+                           placeholder="π.χ. 4.50 καφές" 
+                           class="w-full p-4 nm-input font-medium text-lg">
+                    <button type="submit" class="w-full py-4 nm-btn-accent text-lg">
+                        Καταγραφή
+                    </button>
+                </form>
+            </section>
+
+            <!-- Β. Standard Καταγραφή (Form) -->
+            <section class="p-6 nm-card">
+                <h2 class="text-lg font-bold text-textPrimary mb-4 flex items-center gap-2">
+                    📝 Standard Καταγραφή
+                </h2>
+                <form hx-post="/expenses"
+                      hx-target="#expenses-list"
+                      hx-swap="afterbegin"
+                      hx-on::after-request="if(event.detail.successful) this.reset()"
+                      class="space-y-4">
+                    
+                    <div>
+                        <label class="block text-xs font-semibold text-textSecondary uppercase tracking-wider mb-2">Ποσό (€)</label>
+                        <input type="number" 
+                               name="amount" 
+                               step="0.01" 
+                               min="0.01" 
+                               required 
+                               placeholder="0.00" 
+                               class="w-full p-3 nm-input text-lg font-bold">
+                    </div>
+
+                    <div>
+                        <label class="block text-xs font-semibold text-textSecondary uppercase tracking-wider mb-2">Κατηγορία</label>
+                        <input type="text" 
+                               name="category" 
+                               required 
+                               placeholder="π.χ. Super Market" 
+                               class="w-full p-3 nm-input">
+                    </div>
+
+                    <div>
+                        <label class="block text-xs font-semibold text-textSecondary uppercase tracking-wider mb-2">Προαιρετική Περιγραφή</label>
+                        <input type="text" 
+                               name="description" 
+                               placeholder="Λεπτομέρειες εξόδου..." 
+                               class="w-full p-3 nm-input">
+                    </div>
+
+                    <button type="submit" class="w-full py-3 nm-btn-accent">
+                        Προσθήκη Εξόδου
+                    </button>
+                </form>
+            </section>
+
+            <!-- Γ. Κάρτα Στατιστικών (Σύνολα ανά Κατηγορία) -->
+            <section id="stats-container">
+                {% include 'components/stats_card.html' %}
+            </section>
+
+        </aside>
+
+        <!-- Δεξιά Στήλη: Λίστα Εξόδων (7/12 πλάτος) -->
+        <main class="lg:col-span-7 p-6 nm-card no-scrollbar overflow-x-auto">
+            <h2 class="text-lg font-bold text-textPrimary mb-6 flex items-center gap-2">
+                📋 Πρόσφατα Έξοδα
+            </h2>
+            
+            <table class="w-full text-left border-collapse">
+                <thead>
+                    <tr class="border-b border-borderClr text-textSecondary text-xs uppercase tracking-wider">
+                        <th class="py-3 px-4 font-semibold">Ημερομηνία</th>
+                        <th class="py-3 px-4 font-semibold">Κατηγορία</th>
+                        <th class="py-3 px-4 font-semibold">Ποσό</th>
+                        <th class="py-3 px-4 font-semibold text-right">Ενέργειες</th>
+                    </tr>
+                </thead>
+                <tbody id="expenses-list">
+                    {% for expense in expenses %}
+                        {% include 'components/expense_row.html' %}
+                    {% else %}
+                        <!-- Εμφανίζεται αν η λίστα είναι άδεια -->
+                        <tr id="no-expenses-placeholder" class="text-center text-textSecondary text-sm">
+                            <td colspan="4" class="py-10">Δεν έχουν καταγραφεί έξοδα ακόμα.</td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </main>
+
+    </div>
+</div>
+{% endblock %}

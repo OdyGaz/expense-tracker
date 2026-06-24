@@ -1,0 +1,45 @@
+[tool.poetry]
+name = "expense-tracker"
+version = "0.1.0"
+description = "Μια σύγχρονη εφαρμογή για γρήγορη καταγραφή εξόδων με FastAPI, HTMX και Clean Architecture."
+authors = ["Senior Python Developer"]
+readme = "README.md"
+packages = [{include = "src"}]
+
+[tool.poetry.dependencies]
+# Απαιτούμενη έκδοση Python (σύγχρονη και σταθερή έκδοση 3.11 ή νεότερη)
+python = "^3.11"
+
+# FastAPI: Το κύριο web framework για τη δημιουργία της εφαρμογής και των endpoints
+fastapi = "^0.110.0"
+
+# Uvicorn: Ο ASGI διακομιστής (server) για την εκτέλεση της FastAPI εφαρμογής μας
+uvicorn = {extras = ["standard"], version = "^0.28.0"}
+
+# SQLAlchemy: Το ORM για την επικοινωνία με τη βάση δεδομένων SQLite
+sqlalchemy = "^2.0.0"
+
+# Pydantic: Για την επικύρωση (validation) και τη διαμόρφωση των δεδομένων μας
+pydantic = "^2.6.0"
+
+# Pydantic Settings: Ειδική βιβλιοθήκη για την αυτόματη ανάγνωση του αρχείου .env
+pydantic-settings = "^2.2.0"
+
+# Python-Multipart: Απαραίτητο για τη λήψη και επεξεργασία αρχείων (uploads) από το FastAPI
+python-multipart = "^0.0.9"
+
+# Jinja2: Η μηχανή παραγωγής προτύπων (templates) για το HTML και το HTMX
+jinja2 = "^3.1.0"
+
+# HTTPX: Για ασύγχρονα HTTP αιτήματα (εξαιρετικό για δοκιμές/testing της εφαρμογής)
+httpx = "^0.27.0"
+
+[tool.poetry.group.dev.dependencies]
+# Εργαλεία για την ανάπτυξη και τον έλεγχο ποιότητας του κώδικα
+black = "^24.2.0"       # Αυτόματος μορφοποιητής κώδικα (code formatter)
+mypy = "^1.8.0"         # Στατικός έλεγχος τύπων (static type checker) για το type hinting
+pytest = "^8.0.0"       # Βιβλιοθήκη για τη συγγραφή αυτοματοποιημένων δοκιμών (tests)
+
+[build-system]
+requires = ["poetry-core"]
+build-backend = "poetry.core.masonry.api"

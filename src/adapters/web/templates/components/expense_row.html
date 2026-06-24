@@ -1,0 +1,74 @@
+<!-- 
+  Αντιπροσωπεύει μία γραμμή (row) στον πίνακα των εξόδων.
+  Αν η μεταβλητή oob_update είναι True, το backend επιστρέφει αυτή τη γραμμή μαζί με τα ενημερωμένα στατιστικά,
+  τα οποία το HTMX θα αντικαταστήσει Out-Of-Band (OOB).
+-->
+<tr id="expense-row-{{ expense.id }}" class="border-b border-borderClr text-textPrimary hover:bg-input/30 transition-colors fade-in">
+    <!-- 1. Ημερομηνία -->
+    <td class="py-4 px-4 text-sm font-medium text-textSecondary">
+        {{ expense.created_at.strftime('%d/%m/%Y %H:%M') }}
+    </td>
+    
+    <!-- 2. Κατηγορία & Προαιρετική Περιγραφή -->
+    <td class="py-4 px-4">
+        <div class="font-semibold text-textPrimary">{{ expense.category }}</div>
+        {% if expense.description %}
+            <div class="text-xs text-textSecondary mt-0.5">{{ expense.description }}</div>
+        {% endif %}
+        
+        <!-- Περιοχή Επισυναπτόμενων Αρχείων (Attachments) -->
+        <div id="attachments-{{ expense.id }}" class="flex flex-wrap gap-2 mt-2">
+            {% for attachment in expense.attachments %}
+                {% include 'components/file_preview.html' %}
+            {% endfor %}
+        </div>
+    </td>
+    
+    <!-- 3. Ποσό -->
+    <td class="py-4 px-4 font-bold text-lg text-textPrimary">
+        {{ "{:.2f}".format(expense.amount) }} €
+    </td>
+    
+    <!-- 4. Ενέργειες (Διαγραφή & Ανέβασμα Αρχείου) -->
+    <td class="py-4 px-4 text-right space-y-2 md:space-y-0 md:space-x-2">
+        
+        <!-- Φόρμα Αυτόματης Μεταφόρτωσης Απόδειξης (Auto-upload File Form) -->
+        <form hx-post="/expenses/{{ expense.id }}/attachments"
+              hx-encoding="multipart/form-data"
+              hx-target="#attachments-{{ expense.id }}"
+              hx-swap="beforeend"
+              hx-on::after-request="if(event.detail.successful) this.reset()"
+              class="inline-block">
+            <input type="file" 
+                   name="file" 
+                   id="file-input-{{ expense.id }}" 
+                   class="hidden" 
+                   onchange="htmx.trigger(this.form, 'submit')">
+            <label for="file-input-{{ expense.id }}" 
+                   class="inline-flex items-center justify-center w-9 h-9 rounded-full nm-card text-textSecondary hover:text-coral cursor-pointer transition-colors"
+                   title="Επισύναψη Απόδειξης">
+                📎
+            </label>
+        </form>
+
+        <!-- Κουμπί Διαγραφής Εξόδου -->
+        <button hx-delete="/expenses/{{ expense.id }}"
+                hx-target="#expense-row-{{ expense.id }}"
+                hx-swap="outerHTML"
+                hx-confirm="Είστε σίγουροι ότι θέλετε να διαγράψετε αυτό το έξοδο;"
+                class="w-9 h-9 inline-flex items-center justify-center rounded-full nm-card text-textSecondary hover:text-coral transition-colors"
+                title="Διαγραφή">
+            🗑️
+        </button>
+    </td>
+</tr>
+
+<!-- 
+  Out-Of-Band (OOB) Swap: Αν το backend στείλει σήμα oob_update,
+  συμπεριλαμβάνουμε το stats_card.html με hx-swap-oob="true" ώστε να ενημερωθεί 
+  ταυτόχρονα και το dashboard των στατιστικών.
+-->
+{% if oob_update %}
+    {% set hx_swap_oob = "true" %}
+    {% include 'components/stats_card.html' %}
+{% endif %}

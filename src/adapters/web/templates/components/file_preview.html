@@ -1,0 +1,24 @@
+<!-- 
+  Αντιπροσωπεύει την κάρτα προεπισκόπησης ενός επισυναπτόμενου αρχείου.
+  Όταν ο χρήστης πατήσει το '✕', το αρχείο διαγράφεται και το στοιχείο αφαιρείται αυτόματα από το DOM.
+-->
+<div id="attachment-{{ attachment.id }}" class="inline-flex items-center justify-between gap-2 px-3 py-1.5 bg-input border border-borderClr rounded-lg text-xs font-medium text-textPrimary fade-in">
+    <!-- Εικονίδιο ανάλογα με τον τύπο αρχείου -->
+    <span class="text-sm">
+        {% if 'pdf' in attachment.mime_type %}📄{% else %}🖼️{% endif %}
+    </span>
+    
+    <!-- Όνομα Αρχείου -->
+    <span class="truncate max-w-[100px] text-textSecondary" title="{{ attachment.filename }}">
+        {{ attachment.filename }}
+    </span>
+    
+    <!-- Κουμπί Διαγραφής Αρχείου (Delete) -->
+    <button hx-delete="/attachments/{{ attachment.id }}"
+            hx-target="#attachment-{{ attachment.id }}"
+            hx-swap="outerHTML"
+            class="text-coral hover:text-coral-hover font-bold focus:outline-none ml-1 cursor-pointer transition-colors"
+            title="Αφαίρεση αρχείου">
+        ✕
+    </button>
+</div>
